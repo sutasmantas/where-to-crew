@@ -1,98 +1,223 @@
 (() => {
-  const dates = [
-    '2026-12-12', '2026-12-13', '2026-12-19', '2026-12-20',
-    '2027-01-09', '2027-01-10', '2027-01-16', '2027-01-17'
-  ];
-  const formatter = new Intl.DateTimeFormat('en-GB', {
-    weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Vilnius'
-  });
   const form = document.querySelector('#ski-vote');
   const name = document.querySelector('#ski-name');
   const save = document.querySelector('#ski-save');
   const status = document.querySelector('#ski-save-status');
   const loading = document.querySelector('#ski-loading');
-  const options = document.querySelector('#ski-date-options');
+  const calendar = document.querySelector('#ski-calendar');
+  const grid = document.querySelector('#ski-date-options');
+  const monthLabel = document.querySelector('#ski-month-label');
+  const previousMonth = document.querySelector('#ski-month-prev');
+  const nextMonth = document.querySelector('#ski-month-next');
+  const picked = document.querySelector('#ski-picked');
   const results = document.querySelector('#ski-results');
   const summary = document.querySelector('#ski-result-summary');
   const store = window.Store;
-  const rows = new Map();
-  let editedDates = false;
 
   if (!store || store.trip !== 'liepkalnis') {
     loading.textContent = 'The poll couldn’t load. Refresh the page to try again.';
     return;
   }
 
-  function dateLabel(date) {
-    return formatter.format(new Date(date + 'T12:00:00Z'));
+  const todayParts = new Intl.DateTimeFormat('en-GB', {
+    year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Vilnius'
+  }).formatToParts(new Date());
+  const today = ['year', 'month', 'day'].map(part => todayParts.find(item => item.type === part).value).join('-');
+  const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const resultFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const dayFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeZone: 'UTC' });
+  let view = dateFromKey(today.slice(0, 7) + '-01');
+  let selected = new Map();
+  let editedDates = false;
+  let visibleDays = [];
+  let drag = null;
+
+  function dateFromKey(key) {
+    return new Date(key + 'T12:00:00Z');
+  }
+
+  function dateKey(date) {
+    return date.toISOString().slice(0, 10);
+  }
+
+  function validDate(key) {
+    if (typeof key !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+    const date = dateFromKey(key);
+    return Number.isFinite(date.getTime()) && dateKey(date) === key;
   }
 
   function selections(signup) {
-    const available = dates.filter(date => Array.isArray(signup?.dates) && signup.dates.includes(date));
-    const preferred = available.filter(date => Array.isArray(signup?.preferredDates) && signup.preferredDates.includes(date));
-    return { available, preferred };
+    const dates = Array.isArray(signup?.dates) ? signup.dates : [];
+    const preferred = new Set(Array.isArray(signup?.preferredDates) ? signup.preferredDates : []);
+    return new Map(dates.filter(validDate).map(date => [date, preferred.has(date) ? 'preferred' : 'available']));
   }
 
   function restore(crew) {
-    if (editedDates) return;
-    const { available, preferred } = selections(crew[store.key(name.value)]?.signup);
-    for (const [date, controls] of rows) {
-      controls.available.checked = available.includes(date);
-      controls.preferred.checked = preferred.includes(date);
-    }
+    if (editedDates || drag) return;
+    selected = selections(crew[store.key(name.value)]?.signup);
+    renderSelection();
   }
 
   function renderResults(crew) {
     const votes = Object.values(crew).filter(entry => Array.isArray(entry?.signup?.dates));
-    const ballots = votes.map(entry => selections(entry.signup));
-    const rankedDates = dates.map(date => ({
-      date,
-      available: ballots.filter(ballot => ballot.available.includes(date)).length,
-      preferred: ballots.filter(ballot => ballot.preferred.includes(date)).length
-    })).sort((a, b) => b.available - a.available || b.preferred - a.preferred || a.date.localeCompare(b.date));
+    const totals = new Map();
+    for (const vote of votes) {
+      for (const [date, selection] of selections(vote.signup)) {
+        if (date < today) continue;
+        const row = totals.get(date) || { date, available: 0, preferred: 0 };
+        row.available++;
+        if (selection === 'preferred') row.preferred++;
+        totals.set(date, row);
+      }
+    }
+
+    const rankedDates = [...totals.values()].sort((a, b) =>
+      b.available - a.available || b.preferred - a.preferred || a.date.localeCompare(b.date));
     const count = votes.length;
     summary.textContent = count
-      ? `${count} ${count === 1 ? 'response' : 'responses'}. Dates with the most availability come first.`
+      ? count + (count === 1 ? ' response. ' : ' responses. ') + (rankedDates.length
+        ? 'Ranked by availability, then by preference.'
+        : 'No upcoming dates marked available.')
       : 'No responses yet. Saved dates will appear here.';
 
-    results.replaceChildren(...rankedDates.filter(row => row.available).map(row => {
+    results.replaceChildren(...rankedDates.map(row => {
       const item = document.createElement('li');
       const date = document.createElement('time');
       const total = document.createElement('span');
       date.dateTime = row.date;
-      date.textContent = dateLabel(row.date);
-      total.textContent = `${row.available} can make it · ${row.preferred} prefer it`;
+      date.textContent = resultFormat.format(dateFromKey(row.date));
+      total.textContent = row.available + ' can make it · ' + row.preferred + ' prefer it';
       item.append(date, total);
       return item;
     }));
+  }
 
-    if (count && !results.children.length) {
-      summary.textContent = `${count} ${count === 1 ? 'response' : 'responses'} so far. No dates marked available.`;
+  function currentMode() {
+    return calendar.querySelector('[name="date-mode"]:checked').value;
+  }
+
+  function isMarked(selection, mode) {
+    return mode === 'preferred' ? selection === 'preferred' : Boolean(selection);
+  }
+
+  function renderSelection() {
+    const mode = currentMode();
+    for (const button of grid.querySelectorAll('[data-date]')) {
+      const day = button.dataset.date;
+      const selection = selected.get(day) || '';
+      button.dataset.selection = selection;
+      button.setAttribute('aria-pressed', isMarked(selection, mode));
+      button.setAttribute('aria-label', dayFormat.format(dateFromKey(day)) + (selection ? ', ' + selection : ''));
     }
+    const upcoming = [...selected].filter(([date]) => date >= today);
+    const favouriteCount = upcoming.filter(([, selection]) => selection === 'preferred').length;
+    picked.textContent = upcoming.length + ' available · ' + favouriteCount + ' preferred';
   }
 
-  for (const date of dates) {
-    const row = document.createElement('div');
-    const label = dateLabel(date);
-    row.className = 'ski-date-row';
-    row.innerHTML = `
-      <time datetime="${date}">${label}</time>
-      <label class="ski-check">
-        <input type="checkbox" aria-label="Can make ${label}"><span>Can make it</span>
-      </label>
-      <label class="ski-check">
-        <input type="checkbox" aria-label="Prefer ${label}"><span>Prefer it</span>
-      </label>`;
-    const [available, preferred] = row.querySelectorAll('input');
-    rows.set(date, { available, preferred });
-    available.addEventListener('change', () => {
-      if (!available.checked) preferred.checked = false;
-    });
-    preferred.addEventListener('change', () => {
-      if (preferred.checked) available.checked = true;
-    });
-    options.append(row);
+  function renderMonth() {
+    monthLabel.textContent = monthFormat.format(view);
+    previousMonth.disabled = dateKey(view).slice(0, 7) === today.slice(0, 7);
+    const year = view.getUTCFullYear();
+    const month = view.getUTCMonth();
+    const dayCount = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    const offset = (view.getUTCDay() + 6) % 7;
+    visibleDays = [];
+    const days = document.createDocumentFragment();
+    for (let index = 0; index < offset; index++) {
+      const blank = document.createElement('span');
+      blank.setAttribute('aria-hidden', 'true');
+      days.append(blank);
+    }
+    for (let day = 1; day <= dayCount; day++) {
+      const key = dateKey(new Date(Date.UTC(year, month, day)));
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ski-day';
+      button.dataset.date = key;
+      button.textContent = day;
+      button.disabled = key < today;
+      if (key === today) button.setAttribute('aria-current', 'date');
+      visibleDays.push(key);
+      days.append(button);
+    }
+    grid.replaceChildren(days);
+    renderSelection();
   }
+
+  function moveMonth(step) {
+    if (drag) return;
+    view = new Date(Date.UTC(view.getUTCFullYear(), view.getUTCMonth() + step, 1, 12));
+    renderMonth();
+    if (previousMonth.disabled && step < 0) nextMonth.focus();
+  }
+
+  function applyRange(operation, end) {
+    const first = Math.min(operation.start, end);
+    const last = Math.max(operation.start, end);
+    // Restore days outside the range when the pointer moves back toward the start.
+    selected = new Map(operation.before);
+    for (const date of visibleDays.slice(first, last + 1)) {
+      if (date < today) continue;
+      if (operation.mode === 'available') {
+        if (!operation.mark) selected.delete(date);
+        else if (!selected.has(date)) selected.set(date, 'available');
+      } else if (operation.mark) {
+        selected.set(date, 'preferred');
+      } else if (selected.get(date) === 'preferred') {
+        selected.set(date, 'available');
+      }
+    }
+    renderSelection();
+  }
+
+  function beginSelection(day) {
+    const mode = currentMode();
+    editedDates = true;
+    status.textContent = '';
+    return {
+      start: visibleDays.indexOf(day), before: selected, mode,
+      mark: !isMarked(selected.get(day), mode)
+    };
+  }
+
+  function dayButton(target) {
+    const button = target?.closest('[data-date]');
+    return button && grid.contains(button) && !button.disabled ? button : null;
+  }
+
+  grid.addEventListener('pointerdown', event => {
+    const button = dayButton(event.target);
+    if (!button || calendar.disabled || drag || !event.isPrimary || event.button !== 0) return;
+    const operation = beginSelection(button.dataset.date);
+    drag = { ...operation, pointer: event.pointerId, end: operation.start };
+    grid.setPointerCapture(event.pointerId);
+    applyRange(drag, drag.end);
+  });
+  grid.addEventListener('pointermove', event => {
+    if (drag?.pointer !== event.pointerId) return;
+    const button = dayButton(document.elementFromPoint(event.clientX, event.clientY));
+    if (!button) return;
+    const end = visibleDays.indexOf(button.dataset.date);
+    if (end === drag.end) return;
+    drag.end = end;
+    applyRange(drag, end);
+  });
+  grid.addEventListener('lostpointercapture', event => {
+    if (drag?.pointer === event.pointerId) drag = null;
+  });
+  grid.addEventListener('pointercancel', event => {
+    if (drag?.pointer !== event.pointerId) return;
+    selected = drag.before;
+    drag = null;
+    renderSelection();
+  });
+  grid.addEventListener('click', event => {
+    // Pointer input is handled above. A keyboard or assistive click toggles one day.
+    const button = dayButton(event.target);
+    if (!button || calendar.disabled || event.detail !== 0) return;
+    const operation = beginSelection(button.dataset.date);
+    applyRange(operation, operation.start);
+  });
 
   function refresh() {
     const crew = store.cached();
@@ -109,11 +234,11 @@
   name.value = store.me();
   name.addEventListener('input', () => name.setCustomValidity(''));
   name.addEventListener('change', () => restore(store.cached()));
-  options.addEventListener('change', () => {
-    editedDates = true;
-    status.textContent = '';
-  });
+  previousMonth.addEventListener('click', () => moveMonth(-1));
+  nextMonth.addEventListener('click', () => moveMonth(1));
+  calendar.addEventListener('change', renderSelection);
   window.addEventListener('wtc:crew-updated', refresh);
+  renderMonth();
   refresh();
   if (location.protocol === 'file:') form.querySelector('[data-share-trip]').hidden = true;
   loading.hidden = true;
@@ -128,13 +253,13 @@
       return;
     }
 
-    const available = dates.filter(date => rows.get(date).available.checked);
-    const preferred = available.filter(date => rows.get(date).preferred.checked);
-    name.disabled = save.disabled = options.closest('fieldset').disabled = true;
+    const dates = [...selected.keys()].sort();
+    const preferredDates = dates.filter(date => selected.get(date) === 'preferred');
+    name.disabled = save.disabled = calendar.disabled = true;
     status.textContent = 'Saving your dates…';
     try {
       store.setMe(nickname);
-      const result = await store.saveMine({ name: nickname, signup: { dates: available, preferredDates: preferred } });
+      const result = await store.saveMine({ name: nickname, signup: { dates, preferredDates } });
       if (!result) throw new Error('No response saved');
       status.textContent = result.synced ? 'Your dates are saved and shared.'
         : store.enabled ? 'Saved on this device. Your dates will sync when you reconnect.'
@@ -143,7 +268,7 @@
     } catch {
       status.textContent = 'Your dates couldn’t be saved. Try again.';
     } finally {
-      name.disabled = save.disabled = options.closest('fieldset').disabled = false;
+      name.disabled = save.disabled = calendar.disabled = false;
     }
   });
 })();

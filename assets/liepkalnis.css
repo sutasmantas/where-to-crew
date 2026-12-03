@@ -4,6 +4,7 @@
   --ski-paper: #edf3f5;
   --ski-line: #d3dfe4;
   --ski-action: #a23821;
+  --ski-available: #235d72;
   background: var(--ski-paper);
   color: var(--ski-ink);
 }
@@ -36,15 +37,27 @@
 .ski-nickname { display: block; font-weight: 700; margin-block: 18px 4px; }
 #ski-name { width: min(100%, 22rem); min-height: 44px; padding: 8px 12px; font: inherit; border: 1px solid #788e98; border-radius: 8px; }
 .ski fieldset { margin: 20px 0 0; padding: 0; border: 0; min-width: 0; }
-.ski-date-head, .ski-date-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, minmax(50px, 7rem)); align-items: center; gap: 6px; }
-.ski-date-head { padding-block: 6px; color: var(--ski-muted); font-weight: 700; font-size: .9rem; line-height: 1.2; }
-.ski-date-head span:not(:first-child) { text-align: center; }
-.ski-date-row { border-top: 1px solid var(--ski-line); }
-.ski-date-row time { font-weight: 700; }
-.ski-check { min-height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 8px; }
-.ski-check:hover { background: var(--ski-paper); }
-.ski-check input { width: 19px; height: 19px; margin: 0; accent-color: var(--ski-action); cursor: inherit; }
-.ski-sr-only, .ski-check span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ski-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ski-date-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.ski-date-modes span { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid #a7bac3; border-radius: 8px; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.ski-date-modes span::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--ski-available); }
+.ski-date-modes [value="preferred"] + span::before { background: var(--ski-action); }
+.ski-date-modes :checked + span { background: var(--ski-paper); border-color: var(--ski-ink); box-shadow: inset 0 0 0 1px var(--ski-ink); }
+.ski-date-modes :focus-visible + span { outline: 3px solid #197193; outline-offset: 3px; }
+.ski-month { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; align-items: center; margin-block: 16px 8px; text-align: center; }
+.ski-month h3 { font-size: clamp(1.05rem, 3vw, 1.3rem); }
+.ski-month button, .ski-day { min-height: 44px; color: var(--ski-ink); background: white; border: 1px solid #b6c8cf; border-radius: 7px; cursor: pointer; }
+.ski-month button { font: 700 1.4rem var(--sans); }
+.ski-month button:hover:enabled, .ski-day[data-selection=""]:hover:enabled { background: var(--ski-paper); }
+.ski-month button:disabled, .ski-day:disabled { border-color: var(--ski-line); background: #f5f7f8; color: #647882; cursor: default; }
+.ski-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1vw, 6px); text-align: center; }
+.ski-weekdays { margin-bottom: 5px; font-size: .875rem; font-weight: 700; color: var(--ski-muted); }
+#ski-date-options { touch-action: none; user-select: none; -webkit-user-select: none; }
+.ski-day { padding: 0; font: 700 1rem var(--sans); }
+.ski-day[aria-current="date"] { text-decoration: underline; text-underline-offset: .25em; }
+.ski-day[data-selection="available"]:enabled { border-color: var(--ski-available); background: var(--ski-available); color: white; }
+.ski-day[data-selection="preferred"]:enabled { border-color: var(--ski-action); background: var(--ski-action); color: white; }
+#ski-picked { margin-bottom: 0; }
 .ski-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .ski-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid transparent; border-radius: 8px; background: var(--ski-action); color: #fff; font: 700 1rem var(--sans); text-align: center; text-decoration: none; cursor: pointer; }
 .ski-button:hover { background: #862c19; }
@@ -59,10 +72,9 @@
 .ski .trip-toast { position: fixed; inset: auto 16px 16px auto; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 8px; color: #fff; background: var(--ski-ink); z-index: 1; }
 
 .ski-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
-.ski-cost { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font: 800 clamp(2rem, 5vw, 3rem) var(--display); }
-.ski-cost span { color: var(--ski-muted); font: 600 1rem var(--sans); }
-.ski-price-table { width: 100%; border-collapse: collapse; text-align: left; }
+.ski-price-table { width: 100%; margin-top: 12px; border-collapse: collapse; text-align: left; }
 .ski-price-table th, .ski-price-table td { border-bottom: 1px solid var(--ski-line); padding: 8px 8px 8px 0; }
+.ski-price-table tbody th { white-space: nowrap; }
 .ski-price-table thead { color: var(--ski-muted); font-size: .9rem; line-height: 1.25; }
 .ski address { margin-top: 12px; font-style: normal; font-size: 1.18rem; font-weight: 700; }
 .ski-photo { grid-column: 1 / -1; margin: 0; }
@@ -77,7 +89,4 @@
 @media (max-width: 760px) {
   .ski-layout, .ski-plan { grid-template-columns: minmax(0, 1fr); }
   .ski-hero::after { background: linear-gradient(0deg, #102631f0, #1026316b 82%); }
-}
-@media (max-width: 430px) {
-  .ski-date-head, .ski-date-row { grid-template-columns: minmax(90px, 1fr) repeat(2, minmax(50px, 30%)); }
 }

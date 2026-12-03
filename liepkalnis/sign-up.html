@@ -8,11 +8,11 @@
   <title>Pick ski dates · Liepkalnis · Where To, Crew?</title>
   <meta name="description" content="Vote for a ski day at Liepkalnis, Vilnius, and see which dates work for the crew.">
   <link rel="stylesheet" href="../assets/site.css">
-  <link rel="stylesheet" href="../assets/liepkalnis.css">
+  <link rel="stylesheet" href="../assets/liepkalnis.css?v=calendar-1">
   <script defer src="../assets/config.js?v=liepkalnis-1"></script>
   <script defer src="../assets/store.js"></script>
   <script defer src="../assets/trip-tools.js"></script>
-  <script defer src="../assets/liepkalnis-dates.js"></script>
+  <script defer src="../assets/liepkalnis-dates.js?v=calendar-1"></script>
 </head>
 <body class="ski">
   <header class="ski-header">
@@ -39,17 +39,27 @@
     <div class="wrap ski-layout">
       <section class="ski-panel" aria-labelledby="dates-heading">
         <h2 id="dates-heading">Pick your dates</h2>
-        <p id="date-instructions">Mark every day you can make. Pick as many favourites as you like.</p>
+        <p id="date-instructions">Choose Available or Preferred, then tap a day or drag across a range. Preferred days also count as available.</p>
         <form id="ski-vote" hidden>
           <label class="ski-nickname" for="ski-name">Your nickname</label>
           <input id="ski-name" type="text" name="name" maxlength="40" autocomplete="nickname" aria-describedby="ski-privacy" required>
           <p class="ski-note" id="ski-privacy">Use a distinct nickname and reuse it to edit your vote. Anyone with the trip link can see your nickname and choices.</p>
-          <fieldset aria-describedby="date-instructions">
-            <legend class="ski-sr-only">December and January date options</legend>
-            <div class="ski-date-head" aria-hidden="true">
-              <span>Date</span><span>Available</span><span>Preferred</span>
+          <fieldset id="ski-calendar" aria-describedby="date-instructions">
+            <legend class="ski-sr-only">Choose your ski dates</legend>
+            <div class="ski-date-modes" role="group" aria-label="What to mark on the calendar">
+              <label><input class="ski-sr-only" type="radio" name="date-mode" value="available" checked><span>Available</span></label>
+              <label><input class="ski-sr-only" type="radio" name="date-mode" value="preferred"><span>Preferred</span></label>
             </div>
-            <div id="ski-date-options"></div>
+            <div class="ski-month">
+              <button type="button" id="ski-month-prev" aria-label="Previous month">‹</button>
+              <h3 id="ski-month-label" aria-live="polite"></h3>
+              <button type="button" id="ski-month-next" aria-label="Next month">›</button>
+            </div>
+            <div class="ski-calendar-grid ski-weekdays" aria-hidden="true">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
+            <div class="ski-calendar-grid" id="ski-date-options" role="group" aria-labelledby="ski-month-label"></div>
+            <p class="ski-note" id="ski-picked" aria-live="polite"></p>
           </fieldset>
           <div class="ski-actions">
             <button type="submit" class="ski-button" id="ski-save">Save my dates</button>
