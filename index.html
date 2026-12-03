@@ -73,8 +73,9 @@
 
   /* ---------- board ---------- */
   .board{ position:relative; z-index:2; }
-  .board-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:clamp(36px,5vw,60px); }
-  @media(max-width:920px){ .board-grid{ grid-template-columns:1fr; max-width:440px; margin-inline:auto; } }
+  .board-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px; margin-top:clamp(36px,5vw,60px); }
+  @media(max-width:1120px){ .board-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:640px){ .board-grid{ grid-template-columns:1fr; max-width:440px; margin-inline:auto; } }
   .reg{ margin-top:12px; }
   .reg form{ display:none; gap:8px; margin-top:8px; }
   .reg.open form{ display:flex; } .reg.open .reg-trigger{ display:none; }
@@ -149,7 +150,7 @@
     <a href="#board" class="underline hide-sm" data-cursor="link">Trips</a>
     <a href="next/index.html?v=7" class="underline hide-sm" data-transition data-cursor="link">Choose next</a>
     <a href="car-games.html" class="underline hide-sm" data-transition data-cursor="link">Car games</a>
-    <a class="btn" href="observatory/sign-up.html" data-transition data-magnetic data-cursor="label" data-label="Join"><span class="fill"></span><span class="lbl">Join the Observatory run</span></a>
+    <a class="btn" href="liepkalnis/sign-up.html" data-transition data-magnetic data-cursor="label" data-label="Vote"><span class="fill"></span><span class="lbl">Pick ski dates</span></a>
   </div>
 </nav>
 
@@ -185,11 +186,17 @@
 <section class="section section-pad destband" id="destinations" data-screen-label="Destination switcher" data-journey="Destinations">
   <div class="wrap">
     <p class="eyebrow" data-reveal data-reveal-mode="fade">Where to, crew?</p>
-    <h2 class="h2" data-reveal style="margin-top:16px; max-width:24ch;">The Observatory is up next. The trip after it is yours to choose.</h2>
+    <h2 class="h2" data-reveal style="margin-top:16px; max-width:24ch;">Pick a day to ski at Liepkalnis.</h2>
     <div class="switcher" data-reveal data-reveal-mode="fade">
-      <a class="dest active" href="observatory/sign-up.html" data-transition data-cursor="label" data-label="Plan it" data-screen-label="Switcher — Observatory">
+      <a class="dest active" href="liepkalnis/sign-up.html" data-transition data-cursor="label" data-label="Vote" data-screen-label="Switcher — Liepkalnis">
         <span class="dest-orbit"></span>
-        <span class="d-status">✦ Default · now planning</span>
+        <span class="d-status">Date poll open</span>
+        <span class="d-name">Liepkalnis</span>
+        <span class="d-sub">Ski day · Vilnius · winter</span>
+      </a>
+      <a class="dest" href="observatory/sign-up.html" data-transition data-cursor="label" data-label="Plan it" data-screen-label="Switcher — Observatory">
+        <span class="dest-orbit"></span>
+        <span class="d-status">Observatory trip</span>
         <span class="d-name">Observatory</span>
         <span class="d-sub">Fall night · Kulionys · 80 cm telescope</span>
       </a>
@@ -259,13 +266,22 @@
 <section class="section section-pad board" id="board" data-screen-label="The board" data-journey="Trips">
   <div class="wrap">
     <p class="eyebrow" data-reveal data-reveal-mode="fade">The board</p>
-    <h2 class="h2" data-reveal style="margin-top:16px;">Three trips on the table.</h2>
-    <p class="lede" data-reveal style="margin-top:14px; max-width:56ch;">The Observatory is being planned now. Poland stays bookmarked as the previous run. Twenty checked ideas are ready for the crew to compare and vote on.</p>
+    <h2 class="h2" data-reveal style="margin-top:16px;">Crew trips</h2>
 
     <div class="board-grid">
+      <a class="star-card" href="liepkalnis/sign-up.html" data-transition data-parallax data-cursor="label" data-label="Vote" data-screen-label="Card — Liepkalnis">
+        <div class="ph"><div class="img" data-img="assets/img/liepkalnis-snow.jpg"></div><div class="grad"></div></div>
+        <span class="stamp active">Date poll open</span>
+        <div class="meta">
+          <p class="season">Winter 2026–27 · Vilnius</p>
+          <p class="name">Liepkalnis<br>Ski Day</p>
+          <p class="route-min">Vote on dates · see prices and the plan</p>
+        </div>
+      </a>
+
       <a class="star-card" href="observatory/sign-up.html" data-transition data-parallax data-cursor="label" data-label="Plan it" data-screen-label="Card — Observatory">
         <div class="ph"><div class="img" data-img="https://commons.wikimedia.org/wiki/Special:FilePath/Dangaus%20stebykla%20Kulionyse.JPG?width=1200"></div><div class="grad"></div></div>
-        <span class="stamp active">✦ Active · planning</span>
+        <span class="stamp lock">Observatory trip</span>
         <div class="meta">
           <p class="season">10 October 2026 · new moon target</p>
           <p class="name">Observatory<br>Night Run</p>
@@ -372,6 +388,7 @@
       <div style="margin-top:14px;"><button type="button" class="notes-toggle" id="notesToggle">Design &amp; source notes ▾</button></div>
       <div class="notes-body" id="notesBody">
         <p><b>Concept:</b> “Orbit To The Telescope” — the Poland drawn-route line darkens into a constellation that lands at the Lithuanian Museum of Ethnocosmology.</p>
+        <p style="margin-top:8px;"><b>Liepkalnis photo:</b> <a href="https://commons.wikimedia.org/wiki/File:Liepkalnis_Winter_Sports_Centre.jpg">Alga</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · resized and cropped for display.</p>
         <p style="margin-top:8px;"><b>Hero effect:</b> “Star Nest” volumetric starfield by <a href="https://www.shadertoy.com/view/XlfGRj" target="_blank" rel="noopener" style="color:var(--sage);text-decoration:underline;">Pablo Roman Andrioli (Kali)</a>, adapted for this trip under <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener" style="color:var(--sage);text-decoration:underline;">CC BY-NC-SA 3.0</a>. The slow 0.07× drift comes from the selected Observatory hero prototype.</p>
       </div>
     </div>

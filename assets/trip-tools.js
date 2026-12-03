@@ -10,9 +10,10 @@
     var node=document.createElement('div'); node.setAttribute('role','status'); node.className='trip-toast'; node.textContent=message;
     document.body.appendChild(node); setTimeout(function(){ node.remove(); },3200);
   }
-  function shareTrip(){
+  function shareTrip(event){
     var url=inviteURL(), title='Where To, Crew? · '+trip();
-    if(navigator.share) return navigator.share({title:title,text:'Add your availability and suggestions for this trip.',url:url}).catch(function(){});
+    var copyOnly=event && event.currentTarget && event.currentTarget.getAttribute('data-share-trip')==='copy';
+    if(navigator.share && !copyOnly) return navigator.share({title:title,text:'Add your availability and suggestions for this trip.',url:url}).catch(function(){});
     if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(url).then(function(){toast('Trip link copied — send it to the crew.');}).catch(function(){window.prompt('Copy the trip link:',url);});
     window.prompt('Copy the trip link:',url);
   }

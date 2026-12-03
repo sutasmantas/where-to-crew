@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#142e3a">
+  <title>Pick ski dates · Liepkalnis · Where To, Crew?</title>
+  <meta name="description" content="Vote for a ski day at Liepkalnis, Vilnius, and see which dates work for the crew.">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/liepkalnis.css">
+  <script defer src="../assets/config.js?v=liepkalnis-1"></script>
+  <script defer src="../assets/store.js"></script>
+  <script defer src="../assets/trip-tools.js"></script>
+  <script defer src="../assets/liepkalnis-dates.js"></script>
+</head>
+<body class="ski">
+  <header class="ski-header">
+    <nav class="ski-nav wrap" aria-label="Trip navigation">
+      <a class="ski-brand" href="../index.html">Where To, Crew?</a>
+      <div>
+        <a href="sign-up.html" aria-current="page">Dates</a>
+        <a href="plan.html">The plan</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="ski-hero">
+      <img src="../assets/img/liepkalnis-snow.jpg" width="1500" height="1125" alt="" fetchpriority="high">
+      <div class="wrap ski-hero-copy">
+        <p class="ski-kicker">Vilnius · Winter 2026–27</p>
+        <h1>Skiing at Liepkalnis</h1>
+        <p>One day on the slopes. Pick the dates you can make and the ones you’d prefer.</p>
+        <a class="ski-button ski-secondary" href="plan.html">See the plan</a>
+      </div>
+    </div>
+
+    <div class="wrap ski-layout">
+      <section class="ski-panel" aria-labelledby="dates-heading">
+        <h2 id="dates-heading">Pick your dates</h2>
+        <p id="date-instructions">Mark every day you can make. Pick as many favourites as you like.</p>
+        <form id="ski-vote" hidden>
+          <label class="ski-nickname" for="ski-name">Your nickname</label>
+          <input id="ski-name" type="text" name="name" maxlength="40" autocomplete="nickname" aria-describedby="ski-privacy" required>
+          <p class="ski-note" id="ski-privacy">Use a distinct nickname and reuse it to edit your vote. Anyone with the trip link can see your nickname and choices.</p>
+          <fieldset aria-describedby="date-instructions">
+            <legend class="ski-sr-only">December and January date options</legend>
+            <div class="ski-date-head" aria-hidden="true">
+              <span>Date</span><span>Available</span><span>Preferred</span>
+            </div>
+            <div id="ski-date-options"></div>
+          </fieldset>
+          <div class="ski-actions">
+            <button type="submit" class="ski-button" id="ski-save">Save my dates</button>
+            <button type="button" class="ski-button ski-secondary" data-share-trip="copy">Copy poll link</button>
+          </div>
+          <p role="status" id="ski-save-status"></p>
+        </form>
+        <p role="status" id="ski-loading">Loading the date poll…</p>
+        <noscript><p>Enable JavaScript to vote and see the crew’s dates.</p></noscript>
+      </section>
+
+      <section class="ski-panel ski-results" aria-labelledby="ski-results-heading">
+        <h2 id="ski-results-heading">Crew availability</h2>
+        <p id="ski-result-summary" aria-live="polite"></p>
+        <ol id="ski-results"></ol>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap ski-footer">
+    <a href="../index.html#board">All trips</a>
+    <span>Photo by <a href="https://commons.wikimedia.org/wiki/File:Liepkalnis_Winter_Sports_Centre.jpg">Alga</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · resized and cropped for display</span>
+  </footer>
+</body>
+</html>
