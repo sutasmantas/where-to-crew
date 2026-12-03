@@ -10,8 +10,10 @@
   const previousMonth = document.querySelector('#ski-month-prev');
   const nextMonth = document.querySelector('#ski-month-next');
   const picked = document.querySelector('#ski-picked');
+  const badgeLegend = document.querySelector('#ski-crew-key');
   const results = document.querySelector('#ski-results');
   const summary = document.querySelector('#ski-result-summary');
+  const respondents = document.querySelector('#ski-respondents');
   const store = window.Store;
 
   if (!store || store.trip !== 'liepkalnis') {
@@ -26,8 +28,11 @@
   const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const resultFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const dayFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeZone: 'UTC' });
+  const nicknameList = new Intl.ListFormat('en-GB');
   let view = dateFromKey(today.slice(0, 7) + '-01');
   let selected = new Map();
+  let voterKey = '';
+  let crewDates = new Map();
   let editedDates = false;
   let visibleDays = [];
   let drag = null;
@@ -53,43 +58,66 @@
   }
 
   function restore(crew) {
+    voterKey = store.key(name.value);
     if (editedDates || drag) return;
-    selected = selections(crew[store.key(name.value)]?.signup);
-    renderSelection();
+    selected = selections(crew[voterKey]?.signup);
   }
 
   function renderResults(crew) {
-    const votes = Object.values(crew).filter(entry => Array.isArray(entry?.signup?.dates));
-    const totals = new Map();
+    const votes = Object.entries(crew)
+      .filter(([, entry]) => Array.isArray(entry?.signup?.dates))
+      .map(([key, entry]) => ({
+        key,
+        nickname: (typeof entry.name === 'string' && entry.name.trim()) || key,
+        days: selections(entry.signup)
+      }))
+      .sort((a, b) => a.nickname.localeCompare(b.nickname));
+    crewDates = new Map();
     for (const vote of votes) {
-      for (const [date, selection] of selections(vote.signup)) {
+      for (const [date, selection] of vote.days) {
         if (date < today) continue;
-        const row = totals.get(date) || { date, available: 0, preferred: 0 };
-        row.available++;
-        if (selection === 'preferred') row.preferred++;
-        totals.set(date, row);
+        const row = crewDates.get(date) || { date, available: [], preferred: [] };
+        row.available.push(vote);
+        if (selection === 'preferred') row.preferred.push(vote);
+        crewDates.set(date, row);
       }
     }
 
-    const rankedDates = [...totals.values()].sort((a, b) =>
-      b.available - a.available || b.preferred - a.preferred || a.date.localeCompare(b.date));
+    const rankedDates = [...crewDates.values()].sort((a, b) =>
+      b.available.length - a.available.length || b.preferred.length - a.preferred.length || a.date.localeCompare(b.date));
     const count = votes.length;
     summary.textContent = count
       ? count + (count === 1 ? ' response. ' : ' responses. ') + (rankedDates.length
         ? 'Ranked by availability, then by preference.'
         : 'No upcoming dates marked available.')
       : 'No responses yet. Saved dates will appear here.';
+    respondents.hidden = !count;
+    respondents.textContent = count ? 'Responses from ' + formatNicknames(votes) + '.' : '';
 
     results.replaceChildren(...rankedDates.map(row => {
       const item = document.createElement('li');
       const date = document.createElement('time');
       const total = document.createElement('span');
+      const people = document.createElement('dl');
+      people.className = 'ski-crew-names';
       date.dateTime = row.date;
       date.textContent = resultFormat.format(dateFromKey(row.date));
-      total.textContent = row.available + ' can make it · ' + row.preferred + ' prefer it';
-      item.append(date, total);
+      total.textContent = row.available.length + ' can make it · ' + row.preferred.length + ' prefer it';
+      for (const [label, members] of [['Available', row.available], ['Preferred', row.preferred]]) {
+        if (!members.length) continue;
+        const term = document.createElement('dt');
+        const names = document.createElement('dd');
+        term.textContent = label;
+        names.textContent = formatNicknames(members);
+        people.append(term, names);
+      }
+      item.append(date, total, people);
       return item;
     }));
+  }
+
+  function formatNicknames(votes) {
+    return nicknameList.format(votes.map(vote => vote.nickname));
   }
 
   function currentMode() {
@@ -102,13 +130,23 @@
 
   function renderSelection() {
     const mode = currentMode();
+    let hasCrewBadges = false;
     for (const button of grid.querySelectorAll('[data-date]')) {
       const day = button.dataset.date;
       const selection = selected.get(day) || '';
+      const others = crewDates.get(day)?.available.filter(vote => vote.key !== voterKey) || [];
+      const badge = button.querySelector('.ski-day-count');
+      badge.textContent = others.length || '';
+      hasCrewBadges ||= others.length > 0;
+      const crewLabel = others.length === 1 ? '1 other person available' : others.length + ' other people available';
+      button.title = others.length ? 'Available: ' + formatNicknames(others) : '';
       button.dataset.selection = selection;
       button.setAttribute('aria-pressed', isMarked(selection, mode));
-      button.setAttribute('aria-label', dayFormat.format(dateFromKey(day)) + (selection ? ', ' + selection : ''));
+      button.setAttribute('aria-label', [
+        dayFormat.format(dateFromKey(day)), selection, others.length ? crewLabel : ''
+      ].filter(Boolean).join(', '));
     }
+    badgeLegend.hidden = !hasCrewBadges;
     const upcoming = [...selected].filter(([date]) => date >= today);
     const favouriteCount = upcoming.filter(([, selection]) => selection === 'preferred').length;
     picked.textContent = upcoming.length + ' available · ' + favouriteCount + ' preferred';
@@ -134,7 +172,12 @@
       button.type = 'button';
       button.className = 'ski-day';
       button.dataset.date = key;
-      button.textContent = day;
+      const number = document.createElement('span');
+      number.textContent = day;
+      const badge = document.createElement('span');
+      badge.className = 'ski-day-count';
+      badge.setAttribute('aria-hidden', 'true');
+      button.append(number, badge);
       button.disabled = key < today;
       if (key === today) button.setAttribute('aria-current', 'date');
       visibleDays.push(key);
@@ -223,6 +266,7 @@
     const crew = store.cached();
     restore(crew);
     renderResults(crew);
+    renderSelection();
   }
 
   function canUseNickname(nickname) {
@@ -233,7 +277,10 @@
 
   name.value = store.me();
   name.addEventListener('input', () => name.setCustomValidity(''));
-  name.addEventListener('change', () => restore(store.cached()));
+  name.addEventListener('change', () => {
+    restore(store.cached());
+    renderSelection();
+  });
   previousMonth.addEventListener('click', () => moveMonth(-1));
   nextMonth.addEventListener('click', () => moveMonth(1));
   calendar.addEventListener('change', renderSelection);

@@ -53,10 +53,15 @@
 .ski-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1vw, 6px); text-align: center; }
 .ski-weekdays { margin-bottom: 5px; font-size: .875rem; font-weight: 700; color: var(--ski-muted); }
 #ski-date-options { touch-action: none; user-select: none; -webkit-user-select: none; }
-.ski-day { padding: 0; font: 700 1rem var(--sans); }
-.ski-day[aria-current="date"] { text-decoration: underline; text-underline-offset: .25em; }
+.ski-day { display: grid; grid-template-rows: 1fr 15px; place-items: center; padding: 1px 0 3px; font: 700 1rem var(--sans); }
+.ski-day[aria-current="date"] > :first-child { text-decoration: underline; text-underline-offset: .25em; }
 .ski-day[data-selection="available"]:enabled { border-color: var(--ski-available); background: var(--ski-available); color: white; }
 .ski-day[data-selection="preferred"]:enabled { border-color: var(--ski-action); background: var(--ski-action); color: white; }
+.ski-day-count { min-width: 16px; padding-inline: 3px; border-radius: 9px; color: #fff; background: var(--ski-ink); font-size: .75rem; line-height: 15px; }
+.ski-day-count:empty { visibility: hidden; }
+.ski-day[data-selection]:not([data-selection=""]) .ski-day-count { color: var(--ski-ink); background: #fff; }
+#ski-crew-key { margin-bottom: 0; }
+#ski-crew-key + #ski-picked { margin-top: 6px; }
 #ski-picked { margin-bottom: 0; }
 .ski-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .ski-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid transparent; border-radius: 8px; background: var(--ski-action); color: #fff; font: 700 1rem var(--sans); text-align: center; text-decoration: none; cursor: pointer; }
@@ -69,6 +74,10 @@
 #ski-results li { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding-block: 10px; border-top: 1px solid var(--ski-line); }
 #ski-results time { font-weight: 700; }
 #ski-results span { color: var(--ski-muted); font-size: .9rem; }
+.ski-crew-names { flex: 1 1 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; margin: 0; font-size: .9rem; }
+.ski-crew-names dt { color: var(--ski-muted); }
+.ski-crew-names dd { margin: 0; overflow-wrap: anywhere; }
+#ski-respondents { overflow-wrap: anywhere; }
 .ski .trip-toast { position: fixed; inset: auto 16px 16px auto; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 8px; color: #fff; background: var(--ski-ink); z-index: 1; }
 
 .ski-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
