@@ -85,6 +85,8 @@
 .ski-price-table th, .ski-price-table td { border-bottom: 1px solid var(--ski-line); padding: 8px 8px 8px 0; }
 .ski-price-table tbody th { white-space: nowrap; }
 .ski-price-table thead { color: var(--ski-muted); font-size: .9rem; line-height: 1.25; }
+.ski-lesson { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 48px); align-items: start; }
+.ski-lesson .ski-price-table { margin-top: 0; }
 .ski address { margin-top: 12px; font-style: normal; font-size: 1.18rem; font-weight: 700; }
 .ski-photo { grid-column: 1 / -1; margin: 0; }
 .ski-photo img { width: 100%; height: auto; border-radius: 14px; }
@@ -96,6 +98,6 @@
 .ski-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding-bottom: 30px; color: var(--ski-muted); font-size: .875rem; }
 
 @media (max-width: 760px) {
-  .ski-layout, .ski-plan { grid-template-columns: minmax(0, 1fr); }
+  .ski-layout, .ski-plan, .ski-lesson { grid-template-columns: minmax(0, 1fr); }
   .ski-hero::after { background: linear-gradient(0deg, #102631f0, #1026316b 82%); }
 }
