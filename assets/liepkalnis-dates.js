@@ -10,10 +10,12 @@
   const previousMonth = document.querySelector('#ski-month-prev');
   const nextMonth = document.querySelector('#ski-month-next');
   const picked = document.querySelector('#ski-picked');
+  const noDates = document.querySelector('#ski-no-dates');
   const badgeLegend = document.querySelector('#ski-crew-key');
   const results = document.querySelector('#ski-results');
   const summary = document.querySelector('#ski-result-summary');
   const respondents = document.querySelector('#ski-respondents');
+  const noUpcoming = document.querySelector('#ski-no-upcoming');
   const store = window.Store;
 
   if (!store || store.trip !== 'liepkalnis') {
@@ -60,7 +62,9 @@
   function restore(crew) {
     voterKey = store.key(name.value);
     if (editedDates || drag) return;
-    selected = selections(crew[voterKey]?.signup);
+    const signup = crew[voterKey]?.signup;
+    selected = selections(signup);
+    noDates.checked = signup?.noDates === true && ![...selected.keys()].some(date => date >= today);
   }
 
   function renderResults(crew) {
@@ -69,18 +73,24 @@
       .map(([key, entry]) => ({
         key,
         nickname: (typeof entry.name === 'string' && entry.name.trim()) || key,
-        days: selections(entry.signup)
+        days: selections(entry.signup),
+        noDates: entry.signup.noDates === true
       }))
       .sort((a, b) => a.nickname.localeCompare(b.nickname));
     crewDates = new Map();
+    const missingDates = [];
+    const unavailable = [];
     for (const vote of votes) {
+      let hasUpcoming = false;
       for (const [date, selection] of vote.days) {
         if (date < today) continue;
+        hasUpcoming = true;
         const row = crewDates.get(date) || { date, available: [], preferred: [] };
         row.available.push(vote);
         if (selection === 'preferred') row.preferred.push(vote);
         crewDates.set(date, row);
       }
+      if (!hasUpcoming) (vote.noDates ? unavailable : missingDates).push(vote);
     }
 
     const rankedDates = [...crewDates.values()].sort((a, b) =>
@@ -93,6 +103,11 @@
       : 'No responses yet. Saved dates will appear here.';
     respondents.hidden = !count;
     respondents.textContent = count ? 'Responses from ' + formatNicknames(votes) + '.' : '';
+    noUpcoming.textContent = [
+      missingDates.length && 'No upcoming dates saved for ' + formatNicknames(missingDates) + '.',
+      unavailable.length && formatNicknames(unavailable) + ' can’t make any upcoming dates.'
+    ].filter(Boolean).join(' ');
+    noUpcoming.hidden = !noUpcoming.textContent;
 
     results.replaceChildren(...rankedDates.map(row => {
       const item = document.createElement('li');
@@ -217,10 +232,12 @@
     const mode = currentMode();
     editedDates = true;
     status.textContent = '';
-    return {
-      start: visibleDays.indexOf(day), before: selected, mode,
+    const operation = {
+      start: visibleDays.indexOf(day), before: selected, noDatesBefore: noDates.checked, mode,
       mark: !isMarked(selected.get(day), mode)
     };
+    noDates.checked = false;
+    return operation;
   }
 
   function dayButton(target) {
@@ -251,6 +268,7 @@
   grid.addEventListener('pointercancel', event => {
     if (drag?.pointer !== event.pointerId) return;
     selected = drag.before;
+    noDates.checked = drag.noDatesBefore;
     drag = null;
     renderSelection();
   });
@@ -283,6 +301,15 @@
   });
   previousMonth.addEventListener('click', () => moveMonth(-1));
   nextMonth.addEventListener('click', () => moveMonth(1));
+  noDates.addEventListener('change', () => {
+    editedDates = true;
+    status.textContent = '';
+    if (noDates.checked) {
+      for (const date of selected.keys()) {
+        if (date >= today) selected.delete(date);
+      }
+    }
+  });
   calendar.addEventListener('change', renderSelection);
   window.addEventListener('wtc:crew-updated', refresh);
   renderMonth();
@@ -301,12 +328,16 @@
     }
 
     const dates = [...selected.keys()].sort();
+    if (!noDates.checked && !dates.some(date => date >= today)) {
+      status.textContent = 'Select at least one upcoming date, or tick “I can’t make any upcoming dates.”';
+      return;
+    }
     const preferredDates = dates.filter(date => selected.get(date) === 'preferred');
     name.disabled = save.disabled = calendar.disabled = true;
     status.textContent = 'Saving your dates…';
     try {
       store.setMe(nickname);
-      const result = await store.saveMine({ name: nickname, signup: { dates, preferredDates } });
+      const result = await store.saveMine({ name: nickname, signup: { dates, preferredDates, noDates: noDates.checked } });
       if (!result) throw new Error('No response saved');
       status.textContent = result.synced ? 'Your dates are saved and shared.'
         : store.enabled ? 'Saved on this device. Your dates will sync when you reconnect.'

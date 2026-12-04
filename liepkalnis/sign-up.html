@@ -8,11 +8,11 @@
   <title>Pick ski dates · Liepkalnis · Where To, Crew?</title>
   <meta name="description" content="Vote for a ski day at Liepkalnis, Vilnius, and see which dates work for the crew.">
   <link rel="stylesheet" href="../assets/site.css">
-  <link rel="stylesheet" href="../assets/liepkalnis.css?v=crew-1">
+  <link rel="stylesheet" href="../assets/liepkalnis.css?v=ballot-2">
   <script defer src="../assets/config.js?v=liepkalnis-1"></script>
   <script defer src="../assets/store.js"></script>
   <script defer src="../assets/trip-tools.js"></script>
-  <script defer src="../assets/liepkalnis-dates.js?v=crew-1"></script>
+  <script defer src="../assets/liepkalnis-dates.js?v=ballot-2"></script>
 </head>
 <body class="ski">
   <header class="ski-header">
@@ -61,6 +61,7 @@
             <div class="ski-calendar-grid" id="ski-date-options" role="group" aria-labelledby="ski-month-label"></div>
             <p class="ski-note" id="ski-crew-key" hidden>Badges show how many other people can make each date.</p>
             <p class="ski-note" id="ski-picked" aria-live="polite"></p>
+            <label class="ski-no-dates"><input type="checkbox" id="ski-no-dates"> I can’t make any upcoming dates</label>
           </fieldset>
           <div class="ski-actions">
             <button type="submit" class="ski-button" id="ski-save">Save my dates</button>
@@ -76,6 +77,7 @@
         <h2 id="ski-results-heading">Crew availability</h2>
         <p id="ski-result-summary" aria-live="polite"></p>
         <p id="ski-respondents" class="ski-note" hidden></p>
+        <p id="ski-no-upcoming" class="ski-note" hidden></p>
         <ol id="ski-results"></ol>
       </section>
     </div>

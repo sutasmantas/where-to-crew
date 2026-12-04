@@ -63,6 +63,8 @@
 #ski-crew-key { margin-bottom: 0; }
 #ski-crew-key + #ski-picked { margin-top: 6px; }
 #ski-picked { margin-bottom: 0; }
+.ski-no-dates { display: flex; gap: 8px; align-items: center; min-height: 44px; margin-top: 4px; cursor: pointer; }
+.ski-no-dates input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--ski-action); }
 .ski-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .ski-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid transparent; border-radius: 8px; background: var(--ski-action); color: #fff; font: 700 1rem var(--sans); text-align: center; text-decoration: none; cursor: pointer; }
 .ski-button:hover { background: #862c19; }
@@ -77,7 +79,7 @@
 .ski-crew-names { flex: 1 1 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; margin: 0; font-size: .9rem; }
 .ski-crew-names dt { color: var(--ski-muted); }
 .ski-crew-names dd { margin: 0; overflow-wrap: anywhere; }
-#ski-respondents { overflow-wrap: anywhere; }
+#ski-respondents, #ski-no-upcoming { overflow-wrap: anywhere; }
 .ski .trip-toast { position: fixed; inset: auto 16px 16px auto; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 8px; color: #fff; background: var(--ski-ink); z-index: 1; }
 
 .ski-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
